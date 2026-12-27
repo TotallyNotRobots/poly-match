@@ -12,7 +12,7 @@ from collections.abc import Callable
 from enum import Enum
 from typing import AnyStr, Generic, TypeVar, cast
 
-from typing_extensions import override
+from typing_extensions import deprecated, override
 
 import polymatch
 from polymatch.error import (
@@ -109,15 +109,13 @@ class PolymorphicMatcher(Generic[AnyStr, AnyPattern], metaclass=ABCMeta):
             True if the pattern compiled successfully, False otherwise
         """
         try:
-            self.compile()
+            self.compile_matcher()
         except PatternCompileError:
             return False
 
         return True
 
-    # TODO(linuxdaemon): #59 deprecate and replace with a non-conflicting name.
-    # https://github.com/TotallyNotRobots/poly-match/issues/59
-    def compile(self) -> None:
+    def compile_matcher(self) -> None:
         """Compile the pattern using the implementations compile_{ci,cf,cs} methods.
 
         Raises:
@@ -128,6 +126,19 @@ class PolymorphicMatcher(Generic[AnyStr, AnyPattern], metaclass=ABCMeta):
         except Exception as e:
             msg = f"Failed to compile pattern {self.pattern!r}"
             raise PatternCompileError(msg) from e
+
+    @deprecated("compile() is deprecated, use compile_matcher() instead")
+    def compile(self) -> None:
+        """Compile the pattern.
+
+        .. deprecated::
+            Use `compile_matcher()` instead. The old name shadows the
+            builtin `compile()`.
+
+        Raises:
+            PatternCompileError: If an error occurs while compiling the pattern.
+        """
+        self.compile_matcher()
 
     def match(self, text: AnyStr) -> bool:
         """Match text against the configured matcher.
@@ -346,7 +357,7 @@ class PolymorphicMatcher(Generic[AnyStr, AnyPattern], metaclass=ABCMeta):
         self._compile_func, self._match_func = self._get_case_functions()
 
         if version != polymatch.__version__ and self.is_compiled():
-            self.compile()
+            self.compile_matcher()
 
     @override
     def __repr__(self) -> str:

@@ -24,12 +24,12 @@ data = (
 def test_patterns(pattern: str, text: str, result: bool) -> None:
     """Test various patterns against different inputs."""
     matcher = pattern_registry.pattern_from_string(pattern)
-    matcher.compile()
+    matcher.compile_matcher()
     assert bool(matcher == text) is result
 
 
 def test_invert() -> None:
     """Test pattern invert."""
     pattern = pattern_registry.pattern_from_string("~regex::beep")
-    pattern.compile()
+    pattern.compile_matcher()
     assert pattern.inverted

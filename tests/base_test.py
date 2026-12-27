@@ -33,7 +33,7 @@ def test_type_mismatch() -> None:
 def test_compare() -> None:
     """Test basic comparison."""
     matcher = pattern_registry.pattern_from_string("exact:ci:foo")
-    matcher.compile()
+    matcher.compile_matcher()
     res = matcher == 123
     assert not res
     res = matcher != "aaaaa"
@@ -47,9 +47,27 @@ def test_compare() -> None:
 def test_compare_invert() -> None:
     """Test inverted compare."""
     matcher = pattern_registry.pattern_from_string("~exact:ci:foo")
-    matcher.compile()
+    matcher.compile_matcher()
     assert matcher == "lekndlwkn"
     assert matcher != "FOO"
+
+
+def test_compile_matcher() -> None:
+    """Test compiling a pattern with compile_matcher()."""
+    matcher = pattern_registry.pattern_from_string("exact:ci:foo")
+    assert not matcher.is_compiled()
+    matcher.compile_matcher()
+    assert matcher.is_compiled()
+    assert matcher == "FOO"
+
+
+def test_compile_deprecated() -> None:
+    """Test that compile() still works but warns about the deprecation."""
+    matcher = pattern_registry.pattern_from_string("exact:ci:foo")
+    with pytest.warns(DeprecationWarning, match="compile_matcher"):
+        matcher.compile()  # pyright: ignore[reportDeprecated]
+    assert matcher.is_compiled()
+    assert matcher == "FOO"
 
 
 def test_compare_no_compile() -> None:
