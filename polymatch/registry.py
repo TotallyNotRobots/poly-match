@@ -7,7 +7,7 @@
 This also implements parsing the pattern from a simple string e.g.:
     >>> from polymatch.registry import pattern_registry
     >>> pat = pattern_registry.pattern_from_string("contains:ci:foo")
-    >>> pat.compile()
+    >>> pat.prepare()
     >>> pat == "this is Foo Bar"
     True
 

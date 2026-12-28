@@ -9,6 +9,7 @@ import pytest
 from polymatch import pattern_registry
 from polymatch.base import CaseAction
 from polymatch.error import (
+    PatternCompileError,
     PatternNotCompiledError,
     PatternTextTypeMismatchError,
 )
@@ -30,10 +31,30 @@ def test_type_mismatch() -> None:
         matcher.match("foo")  # pyright: ignore[reportArgumentType]
 
 
+def test_deprecated_compile() -> None:
+    """Existing callers can still compile a matcher and learn how to migrate."""
+    matcher = ExactMatcher("foo")
+    with pytest.warns(DeprecationWarning, match=r"prepare\(\)"):
+        matcher.compile()  # pyright: ignore[reportDeprecated]
+    assert matcher.is_compiled()
+    assert matcher.match("foo")
+
+
+def test_deprecated_compile_error() -> None:
+    """The compatibility method still propagates compilation errors."""
+    matcher = pattern_registry.pattern_from_string("regex::[")
+    with (
+        pytest.warns(DeprecationWarning, match=r"prepare\(\)"),
+        pytest.raises(PatternCompileError),
+    ):
+        matcher.compile()  # pyright: ignore[reportDeprecated]
+    assert not matcher.is_compiled()
+
+
 def test_compare() -> None:
     """Test basic comparison."""
     matcher = pattern_registry.pattern_from_string("exact:ci:foo")
-    matcher.compile()
+    matcher.prepare()
     res = matcher == 123
     assert not res
     res = matcher != "aaaaa"
@@ -47,7 +68,7 @@ def test_compare() -> None:
 def test_compare_invert() -> None:
     """Test inverted compare."""
     matcher = pattern_registry.pattern_from_string("~exact:ci:foo")
-    matcher.compile()
+    matcher.prepare()
     assert matcher == "lekndlwkn"
     assert matcher != "FOO"
 
