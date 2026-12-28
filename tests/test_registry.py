@@ -36,7 +36,7 @@ def test_register_non_pattern() -> None:
 def test_parse() -> None:
     """Test parsing a basic pattern."""
     matcher = pattern_registry.pattern_from_string("foo")
-    matcher.compile()
+    matcher.prepare()
     assert matcher.match("foo")
     assert not matcher.match("Foo")
     assert isinstance(matcher, ExactMatcher)

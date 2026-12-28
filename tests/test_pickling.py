@@ -40,7 +40,7 @@ def cycle_pickle(obj: T, proto: int) -> T:
 def test_compile_state(pattern: str, pickle_proto: int) -> None:
     """Ensure the compile state is preserved."""
     compiled_pattern = pattern_registry.pattern_from_string(pattern)
-    compiled_pattern.compile()
+    compiled_pattern.prepare()
 
     assert compiled_pattern.is_compiled()
 
@@ -64,10 +64,10 @@ def test_compile_state(pattern: str, pickle_proto: int) -> None:
 def test_properties(pattern: str, pickle_proto: int) -> None:
     """Ensure pattern properties are preserved (e.g. inverted state)."""
     pat = pattern_registry.pattern_from_string(pattern)
-    pat.compile()
+    pat.prepare()
 
     inv_pat = pattern_registry.pattern_from_string(f"~{pattern}")
-    inv_pat.compile()
+    inv_pat.prepare()
 
     assert not pat.inverted
     assert inv_pat.inverted
@@ -92,7 +92,7 @@ def test_properties(pattern: str, pickle_proto: int) -> None:
 def test_version_checks(pattern: str, pickle_proto: int) -> None:
     """Ensure pattern is recompiled when pickled compiled and library version changes."""
     pat = pattern_registry.pattern_from_string(pattern)
-    pat.compile()
+    pat.prepare()
 
     assert pat.is_compiled()
 

@@ -38,21 +38,21 @@ def test_patterns(pattern: str, text: str, result: bool) -> None:
         result: Whether the text is expected to match.
     """
     matcher = pattern_registry.pattern_from_string(pattern)
-    matcher.compile()
+    matcher.prepare()
     assert bool(matcher == text) is result
 
 
 def test_invert() -> None:
     """Ensure inverted patterns are parsed correctly."""
     pattern = pattern_registry.pattern_from_string("~exact::beep")
-    pattern.compile()
+    pattern.prepare()
     assert pattern.inverted
 
 
 def test_repr() -> None:
     """Ensure __repr__() for strings patterns represents the pattern text."""
     pattern = pattern_registry.pattern_from_string("~exact:ci:beep")
-    pattern.compile()
+    pattern.prepare()
     assert (
         repr(pattern)
         == "ExactMatcher(pattern='beep', case_action=CaseAction.CASEINSENSITIVE, invert=True)"
@@ -62,7 +62,7 @@ def test_repr() -> None:
 def test_repr_bytes() -> None:
     """Ensure __repr__() for bytes patterns represents the pattern text."""
     pattern = pattern_registry.pattern_from_string(b"~exact:ci:beep")
-    pattern.compile()
+    pattern.prepare()
     assert (
         repr(pattern)
         == "ExactMatcher(pattern=b'beep', case_action=CaseAction.CASEINSENSITIVE, invert=True)"
@@ -72,35 +72,35 @@ def test_repr_bytes() -> None:
 def test_str() -> None:
     """Ensure that __str__() on string patterns always returns strings."""
     pattern = pattern_registry.pattern_from_string("~exact:ci:beep")
-    pattern.compile()
+    pattern.prepare()
     assert str(pattern) == "~exact:ci:beep"
 
 
 def test_str_bytes() -> None:
     """Ensure that __str__() on bytes patterns always returns strings."""
     pattern = pattern_registry.pattern_from_string(b"~exact:ci:beep")
-    pattern.compile()
+    pattern.prepare()
     assert str(pattern) == "~exact:ci:beep"
 
 
 def test_to_string() -> None:
     """Ensure string patterns serialize to strings."""
     pattern = pattern_registry.pattern_from_string("~exact:ci:beep")
-    pattern.compile()
+    pattern.prepare()
     assert pattern.to_string() == "~exact:ci:beep"
 
 
 def test_to_string_bytes() -> None:
     """Ensure bytes patterns serialize to bytes."""
     pattern = pattern_registry.pattern_from_string(b"~exact:ci:beep")
-    pattern.compile()
+    pattern.prepare()
     assert pattern.to_string() == b"~exact:ci:beep"
 
 
 def test_cf_match_bytes() -> None:
     """Test exact matcher match_text_cf() handling of bytes objects."""
     matcher = pattern_registry.pattern_from_string("~exact:ci:foo")
-    matcher.compile()
+    matcher.prepare()
     with pytest.raises(TypeError):
         matcher.match_text_cf(b"cc", b"foo")
 
@@ -108,7 +108,7 @@ def test_cf_match_bytes() -> None:
 def test_cf_compile_bytes_bypass() -> None:
     """Test exact matcher compile_pattern_cf() handling of bytes objects."""
     matcher = pattern_registry.pattern_from_string("~exact:cf:foo")
-    matcher.compile()
+    matcher.prepare()
     with pytest.raises(TypeError):
         matcher.compile_pattern_cf(b"foo")
 
@@ -116,7 +116,7 @@ def test_cf_compile_bytes_bypass() -> None:
 def test_contains_cf_match_bytes() -> None:
     """Test what happens if a bytes object somehow hits match_text_cf()."""
     matcher = pattern_registry.pattern_from_string("contains:cf:foo")
-    matcher.compile()
+    matcher.prepare()
     with pytest.raises(TypeError):
         matcher.match_text_cf(b"cc", b"foo")
 
@@ -124,6 +124,6 @@ def test_contains_cf_match_bytes() -> None:
 def test_contains_cf_compile_bytes_bypass() -> None:
     """Test what happens if a bytes object somehow hits compile_pattern_cf()."""
     matcher = pattern_registry.pattern_from_string("contains:cf:foo")
-    matcher.compile()
+    matcher.prepare()
     with pytest.raises(TypeError):
         matcher.compile_pattern_cf(b"foo")
